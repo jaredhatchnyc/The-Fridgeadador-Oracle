@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Fridgadador Oracle</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                    },
+                    colors: {
+                        'primary': '#00B29E', // A vibrant emerald green
+                        'secondary': '#829A88', // A muted sage green
+                        'accent': '#9B51E0', // A "unicorn" purple for accents
+                        'background-light': '#DCECDC', // A light, organic green
+                        'background-dark': '#1A3623', // A deep forest green
+                        'dusty-mint': '#C9E4D4' // A dusty mint green for the main sections
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Poppins', 'sans-serif';
+            color: #1A3623;
+            min-height: 100vh;
+        }
+        .recipe-card {
+            background-color: #fff;
+            padding: 2rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            border: 1px solid #E5E7EB;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .recipe-card h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #00B29E;
+        }
+        .dark .recipe-card {
+            background-color: #1F2937;
+            border-color: #4B5563;
+        }
+        .btn-magic {
+            background-image: linear-gradient(45deg, #FF6B81, #FFC048, #9B51E0);
+            background-size: 200% auto;
+            color: white;
+            transition: background-position 0.5s ease-in-out, transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+            box-shadow: 0 4px 15px rgba(155, 81, 224, 0.3);
+            border: none;
+            position: relative;
+        }
+        .btn-magic:hover {
+            background-position: right center;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(155, 81, 224, 0.5);
+        }
+        .dark .btn-magic {
+            box-shadow: 0 4px 15px rgba(255, 255, 255, 0.1);
+        }
+        .dark .btn-magic:hover {
+            box-shadow: 0 6px 20px rgba(255, 255, 255, 0.2);
+        }
+
+        /* Star styling for the button */
+        .btn-magic .star {
+            position: absolute;
+            font-size: 1rem;
+            animation: twinkle 1.5s infinite ease-in-out;
+            pointer-events: none;
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.8);
+        }
+
+        .btn-magic .star:nth-child(1) { top: -10px; left: 10px; animation-delay: 0.2s; }
+        .btn-magic .star:nth-child(2) { top: 5px; right: -5px; animation-delay: 0.5s; }
+        .btn-magic .star:nth-child(3) { bottom: -10px; left: 50%; transform: translateX(-50%); animation-delay: 0.8s; }
+        
+        /* Twinkling star animation */
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.5; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+        /* Shooting star animation with varied trajectories */
+        @keyframes shoot-1 { 0% { transform: translate(0px, 0px) scale(0) rotate(0deg); opacity: 0; } 10% { transform: translate(-30px, -15px) scale(1) rotate(-5deg); opacity: 1; } 100% { transform: translate(-400px, -50px) scale(0) rotate(-20deg); opacity: 0; } }
+        @keyframes shoot-2 { 0% { transform: translate(0px, 0px) scale(0) rotate(0deg); opacity: 0; } 10% { transform: translate(25px, -5px) scale(1) rotate(5deg); opacity: 1; } 100% { transform: translate(350px, -20px) scale(0) rotate(15deg); opacity: 0; } }
+        @keyframes shoot-3 { 0% { transform: translate(0px, 0px) scale(0) rotate(0deg); opacity: 0; } 10% { transform: translate(15px, 20px) scale(1) rotate(10deg); opacity: 1; } 100% { transform: translate(250px, 200px) scale(0) rotate(30deg); opacity: 0; } }
+
+        .star-container {
+            display: inline-block;
+            position: relative;
+            width: 3rem;
+            height: 3rem;
+        }
+
+        /* Twinkling and shooting star styles */
+        .twinkling-star {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: conic-gradient(from 0deg, #FF6B81, #FFC048, #9B51E0, #FF6B81);
+            clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+            animation: twinkle 0.8s infinite ease-in-out;
+        }
+        .twinkling-star:nth-child(1) { top: 0; left: 10%; animation-delay: 0s; }
+        .twinkling-star:nth-child(2) { top: 10px; left: 30%; animation-delay: 0.2s; }
+        .twinkling-star:nth-child(3) { top: 20px; left: 5%; animation-delay: 0.4s; }
+        .twinkling-star:nth-child(4) { top: 25px; left: 60%; animation-delay: 0.6s; }
+        .twinkling-star:nth-child(5) { top: 5px; left: 45%; animation-delay: 0.8s; }
+        .twinkling-star:nth-child(6) { top: 15px; left: 80%; animation-delay: 1s; }
+        .twinkling-star:nth-child(7) { top: 30px; left: 20%; animation-delay: 1.2s; }
+        .twinkling-star:nth-child(8) { top: 8px; left: 70%; animation-delay: 1.4s; }
+        .twinkling-star:nth-child(9) { top: 18px; left: 90%; animation-delay: 0.5s; }
+        .twinkling-star:nth-child(10) { top: 22px; left: 16%; animation-delay: 1.1s; }
+        .twinkling-star:nth-child(11) { top: 28px; left: 85%; animation-delay: 0.9s; }
+        .twinkling-star:nth-child(12) { top: 50%; left: 15%; animation-delay: 1.3s; }
+        .twinkling-star:nth-child(13) { top: 70%; left: 30%; animation-delay: 1.5s; }
+
+
+        .shooting-star {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: conic-gradient(from 0deg, #FF6B81, #FFC048, #9B51E0, #FF6B81);
+            clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+            z-index: 10;
+        }
+        .shooting-star:nth-of-type(1) { animation: shoot-1 1.5s infinite ease-in-out; animation-delay: 0s; top: 0; left: 0; }
+        .shooting-star:nth-of-type(2) { animation: shoot-2 1.5s infinite ease-in-out; animation-delay: 0.1s; top: 5px; left: 5px; }
+        .shooting-star:nth-of-type(3) { animation: shoot-3 1.5s infinite ease-in-out; animation-delay: 0.2s; top: 10px; left: 10px; }
+        .shooting-star:nth-of-type(4) { animation: shoot-1 1.5s infinite ease-in-out; animation-delay: 0.3s; top: 15px; left: 15px; }
+        .shooting-star:nth-of-type(5) { animation: shoot-2 1.5s infinite ease-in-out; animation-delay: 0.4s; top: 20px; left: 20px; }
+        .shooting-star:nth-of-type(6) { animation: shoot-3 1.5s infinite ease-in-out; animation-delay: 0.5s; top: 25px; left: 25px; }
+        .shooting-star:nth-of-type(7) { animation: shoot-1 1.5s infinite ease-in-out; animation-delay: 0.6s; top: 30px; left: 30px; }
+        .shooting-star:nth-of-type(8) { animation: shoot-2 1.5s infinite ease-in-out; animation-delay: 0.7s; top: 35px; left: 35px; }
+        .shooting-star:nth-of-type(9) { animation: shoot-3 1.5s infinite ease-in-out; animation-delay: 0.8s; top: 40px; left: 40px; }
+        .shooting-star:nth-of-type(10) { animation: shoot-1 1.5s infinite ease-in-out; animation-delay: 0.9s; top: 45px; left: 45px; }
+        .shooting-star:nth-of-type(11) { animation: shoot-2 1.5s infinite ease-in-out; animation-delay: 1.0s; top: 50px; left: 50px; }
+        .shooting-star:nth-of-type(12) { animation: shoot-3 1.5s infinite ease-in-out; animation-delay: 1.1s; top: 55px; left: 55px; }
+        .shooting-star:nth-of-type(13) { animation: shoot-1 1.5s infinite ease-in-out; animation-delay: 1.2s; top: 60px; left: 60px; }
+        .shooting-star:nth-of-type(14) { animation: shoot-2 1.5s infinite ease-in-out; animation-delay: 1.3s; top: 65px; left: 65px; }
+        .shooting-star:nth-of-type(15) { animation: shoot-3 1.5s infinite ease-in-out; animation-delay: 1.4s; top: 70px; left: 70px; }
+        .shooting-star:nth-of-type(16) { animation: shoot-1 1.5s infinite ease-in-out; animation-delay: 1.5s; top: 75px; left: 75px; }
+        
+        /* New styles for the gradient and outlined title with more shades of green */
+        .title-gradient-outline {
+            background-image: linear-gradient(to right, #00B29E, #829A88, #5A8F78, #2A5C3D, #0C451F);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            -webkit-text-stroke: 2px #1A3623;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+        }
+
+        /* The updated melon animation keyframes */
+        @keyframes melon-spray {
+            0% { transform: translateX(0) translateY(0) scale(0) rotate(0deg); opacity: 0; }
+            10% { transform: translateX(-50px) translateY(-10px) scale(1) rotate(-5deg); opacity: 1; }
+            100% { transform: translateX(-400px) translateY(-50px) scale(0) rotate(-20deg); opacity: 0; }
+        }
+        /* New styles for the floating melon animation */
+        @keyframes float-melon {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0.8;
+            }
+            50% {
+                transform: translateY(-10px) rotate(5deg);
+                opacity: 1;
+            }
+        }
+
+        .melon-container {
+            display: inline-block;
+            position: relative;
+            width: 3rem;
+            height: 3rem;
+        }
+        
+        .floating-melon {
+            position: absolute;
+            font-size: 1.5rem;
+            animation: melon-spray 4s infinite ease-in-out;
+            pointer-events: none;
+        }
+
+        .floating-melon:nth-child(1) { top: 0; left: 0; animation-delay: 0s; }
+        .floating-melon:nth-child(2) { top: 15px; left: 20px; animation-delay: 0.5s; }
+        .floating-melon:nth-child(3) { top: 30px; left: 5px; animation-delay: 1s; }
+        .floating-melon:nth-child(4) { top: 10px; left: -10px; animation-delay: 1.5s; }
+        .floating-melon:nth-child(5) { top: 5px; left: 5px; animation-delay: 2s; }
+        .floating-melon:nth-child(6) { top: 25px; left: 15px; animation-delay: 2.5s; }
+        .floating-melon:nth-child(7) { top: -5px; left: 25px; animation-delay: 3s; }
+        .floating-melon:nth-child(8) { top: 20px; left: -5px; animation-delay: 3.5s; }
+        
+        /* New toggle switch styling */
+        .toggle-switch-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            justify-content: flex-end; /* Align to the right side */
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 48px;
+            height: 28px;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: #9B51E0; /* Accent color */
+        }
+        
+        input:focus + .slider {
+            box-shadow: 0 0 1px #9B51E0;
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(20px);
+        }
+
+        /* Styling for the photo upload area */
+        .photo-upload-area {
+            border: 2px dashed #9B51E0;
+            border-radius: 1rem;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease-in-out;
+        }
+        .photo-upload-area:hover {
+            background-color: rgba(155, 81, 224, 0.1);
+        }
+        .photo-upload-area img {
+            max-width: 100%;
+            border-radius: 0.5rem;
+            margin-top: 1rem;
+        }
+        
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-dark-green dark:text-gray-100 p-4 sm:p-8 md:p-12 flex flex-col items-center min-h-screen transition-colors duration-500 relative">
+    
+    <div class="max-w-4xl w-full relative z-10">
+        <header class="text-center mb-4">
+            <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold mb-2 relative inline-block title-gradient-outline">
+                <!-- Melon animation container -->
+                <div class="melon-container absolute top-0 left-0 transform -translate-x-full -translate-y-1/2">
+                    <span class="floating-melon">🍈</span>
+                    <span class="floating-melon">🍈</span>
+                    <span class="floating-melon">🍈</span>
+                    <span class="floating-melon">🍈</span>
+                    <span class="floating-melon">🍈</span>
+                    <span class="floating-melon">🍈</span>
+                    <span class="floating-melon">🍈</span>
+                    <span class="floating-melon">🍈</span>
+                </div>
+                The Fridgadador Oracle
+                <!-- Star animation container -->
+                <div class="star-container absolute top-0 right-0 transform translate-x-1/2 -translate-y-1/2">
+                    <span class="twinkling-star"></span>
+                    <span class="twinkling-star"></span>
+                    <span class="twinkling-star"></span>
+                    <span class="twinkling-star"></span>
+                    <span class="twinkling-star"></span>
+                    <span class="twinkling-star"></span>
+                    <span class="twinkling-star"></span>
+                    <span class="twinkling-star"></span>
+                    <span class="twinkling-star"></span>
+                    <span class="twinkling-star"></span>
+                    <span class="twinkling-star"></span>
+                    <span class="twinkling-star"></span>
+                    <span class="twinkling-star"></span>
+                    <span class="shooting-star"></span>
+                    <span class="shooting-star"></span>
+                    <span class="shooting-star"></span>
+                    <span class="shooting-star"></span>
+                    <span class="shooting-star"></span>
+                    <span class="shooting-star"></span>
+                    <span class="shooting-star"></span>
+                    <span class="shooting-star"></span>
+                    <span class="shooting-star"></span>
+                    <span class="shooting-star"></span>
+                    <span class="shooting-star"></span>
+                    <span class="shooting-star"></span>
+                    <span class="shooting-star"></span>
+                    <span class="shooting-star"></span>
+                    <span class="shooting-star"></span>
+                    <span class="shooting-star"></span>
+                </div>
+            </h1>
+            <p class="text-lg text-secondary">Powered by the Gemini API</p>
+            <p id="user-id-display" class="text-sm text-gray-500 mt-2"></p>
+        </header>
+
+        <main class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <!-- User Input Section -->
+            <div class="bg-dusty-mint dark:bg-gray-800 p-6 sm:p-8 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700">
+                <h2 class="text-xl sm:text-2xl font-bold mb-4 text-center">what's in the fridge?</h2>
+                
+                <!-- Toggle Switch for Photo Upload -->
+                <div class="toggle-switch-container mb-4">
+                    <label for="photo-toggle" class="text-sm font-medium text-gray-700 dark:text-gray-300">Use Photo Upload</label>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="photo-toggle">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <!-- Input section, conditionally shown based on toggle -->
+                <div id="ingredients-input-container">
+                    <label for="ingredients" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">List your ingredients (e.g., chicken, pasta, tomatoes, spinach):</label>
+                    <textarea id="ingredients" rows="4" class="w-full p-3 rounded-xl border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-gray-100 resize-none" placeholder="Enter ingredients separated by commas..."></textarea>
+                </div>
+                
+                <!-- Photo upload area, conditionally shown based on toggle -->
+                <div id="photo-upload-container" class="hidden">
+                    <label for="photo-upload" class="photo-upload-area block w-full">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-12 h-12 mx-auto mb-2 text-accent">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5" />
+                        </svg>
+                        <p class="text-gray-700 dark:text-gray-300 font-medium">Click or tap to upload a photo of your fridge</p>
+                        <input type="file" id="photo-upload" accept="image/*" class="hidden">
+                        <img id="image-preview" src="#" alt="Image Preview" class="hidden mx-auto mt-4"/>
+                    </label>
+                </div>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label for="people" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">number of peeople (max 3 peeps):</label>
+                        <input type="number" id="people" value="1" min="1" class="w-full p-3 rounded-xl border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-gray-100">
+                    </div>
+                    <div>
+                        <label for="days" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">nummers of recipes (max 3 dishes):</label>
+                        <input type="number" id="days" value="1" min="1" max="3" class="w-full p-3 rounded-xl border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-gray-100">
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="dietary-filter" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Dietary Filter:</label>
+                    <select id="dietary-filter" class="w-full p-3 rounded-xl border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-gray-100">
+                        <option value="none">None</option>
+                        <option value="vegetarian">Vegetarian</option>
+                        <option value="vegan">Vegan</option>
+                        <option value="gluten-free">Gluten-Free</option>
+                    </select>
+                </div>
+
+                <button id="generate-btn" class="w-full py-3 px-6 rounded-xl font-semibold btn-magic focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
+                    <span class="star">✨</span>
+                    <span class="star">✨</span>
+                    Generate Recipes
+                    <span class="star">✨</span>
+                </button>
+            </div>
+
+            <!-- Recipe Output Section -->
+            <div class="bg-dusty-mint dark:bg-gray-800 p-6 sm:p-8 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl sm:text-2xl font-bold text-center w-full">the Oracle's prophecy:</h2>
+                    <div id="loading-spinner" class="hidden">
+                        <svg class="animate-spin h-6 w-6 text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                    </div>
+                </div>
+                <div id="recipe-output" class="prose dark:prose-invert max-w-none text-gray-700 dark:text-gray-300">
+                    <p class="text-center text-secondary">Your delicious recipes and shopping list will appear here!</p>
+                </div>
+            </div>
+        </main>
+
+        <!-- Saved Recipes Section -->
+        <section id="saved-recipes-section" class="mt-8 bg-dusty-mint dark:bg-gray-800 p-6 sm:p-8 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 w-full">
+            <h2 class="text-xl sm:text-2xl font-bold mb-4">Your Saved Recipes</h2>
+            <div id="saved-recipes-output">
+                <p class="text-center text-secondary">Loading saved recipes...</p>
+            </div>
+        </section>
+
+        <!-- Message Box -->
+        <div id="message-box" class="fixed inset-x-0 bottom-4 flex justify-center hidden">
+            <div id="message-content" class="bg-red-500 text-white p-4 rounded-xl shadow-lg max-w-md text-center"></div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/showdown/2.1.0/showdown.min.js"></script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, addDoc, setDoc, updateDoc, deleteDoc, onSnapshot, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        
+        // Global variables for Firebase
+        window.app = null;
+        window.db = null;
+        window.auth = null;
+        window.userId = null;
+        window.isAuthReady = false;
+
+        // Display a message in the message box for a set duration
+        function showMessage(message, type = 'error', duration = 3000) {
+            const messageBox = document.getElementById('message-box');
+            const messageContent = document.getElementById('message-content');
+            
+            messageContent.textContent = message;
+            messageContent.className = '';
+            
+            if (type === 'error') {
+                messageContent.classList.add('bg-red-500', 'text-white', 'p-4', 'rounded-xl', 'shadow-lg', 'max-w-md', 'text-center');
+            } else if (type === 'success') {
+                messageContent.classList.add('bg-green-500', 'text-white', 'p-4', 'rounded-xl', 'shadow-lg', 'max-w-md', 'text-center');
+            }
+            
+            messageBox.classList.remove('hidden');
+            
+            setTimeout(() => {
+                messageBox.classList.add('hidden');
+            }, duration);
+        }
+
+        // Function to launch confetti
+        function launchConfetti() {
+            // Options for the confetti spray
+            const defaults = {
+                particleCount: 150,
+                spread: 120,
+                origin: { y: 0.6 }
+            };
+
+            // Options for the melon confetti
+            const melon = {
+                ...defaults,
+                shapes: ['🍈'], // Use the melon emoji
+                scalar: 2.5, // Make the melons larger
+                colors: ['#000000', '#FFFFFF', '#000000'] // A bit of color for good measure
+            };
+
+            // Options for the classic confetti
+            const classic = {
+                ...defaults,
+                shapes: ['square', 'circle'],
+                colors: ['#00B29E', '#829A88', '#9B51E0', '#FF6B81', '#FFC048']
+            };
+
+            // Fire off both types of confetti
+            confetti(melon);
+            confetti(classic);
+        }
+
+        // Exponential backoff to handle rate limiting
+        async function fetchWithExponentialBackoff(apiUrl, payload, maxRetries = 5, delay = 1000) {
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (response.status === 429) { // Too many requests
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                        delay *= 2; // Double the delay for the next retry
+                        continue;
+                    }
+
+                    if (!response.ok) {
+                        throw new Error(`API call failed with status: ${response.status}`);
+                    }
+
+                    return response.json();
+                } catch (error) {
+                    if (i === maxRetries - 1) {
+                        throw error;
+                    }
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    delay *= 2; // Double the delay for the next retry
+                }
+            }
+        }
+        
+        // Function to save a recipe to Firestore
+        window.saveRecipe = async (recipe) => {
+            if (!window.isAuthReady || !window.userId) {
+                showMessage("Authentication not ready. Please wait.", "error");
+                return;
+            }
+
+            try {
+                const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+                const recipesCollectionRef = collection(window.db, `artifacts/${appId}/users/${window.userId}/saved-recipes`);
+                await addDoc(recipesCollectionRef, recipe);
+                showMessage("Recipe saved successfully!", "success");
+            } catch (e) {
+                console.error("Error saving recipe:", e);
+                showMessage("Failed to save recipe. Please try again.", "error");
+            }
+        };
+
+        // Function to delete a recipe from Firestore
+        window.deleteRecipe = async (recipeId) => {
+            if (!window.isAuthReady || !window.userId) {
+                showMessage("Authentication not ready. Please wait.", "error");
+                return;
+            }
+
+            try {
+                const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+                const recipeDocRef = doc(window.db, `artifacts/${appId}/users/${window.userId}/saved-recipes`, recipeId);
+                await deleteDoc(recipeDocRef);
+                showMessage("Recipe deleted successfully!", "success");
+            } catch (e) {
+                console.error("Error deleting recipe:", e);
+                showMessage("Failed to delete recipe. Please try again.", "error");
+            }
+        };
+
+        // Function to load and listen for real-time updates to saved recipes
+        window.loadSavedRecipes = () => {
+            if (!window.isAuthReady || !window.userId) {
+                return;
+            }
+
+            const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+            const recipesCollectionRef = collection(window.db, `artifacts/${appId}/users/${window.userId}/saved-recipes`);
+
+            onSnapshot(recipesCollectionRef, (querySnapshot) => {
+                const savedRecipes = [];
+                querySnapshot.forEach((doc) => {
+                    savedRecipes.push({ id: doc.id, ...doc.data() });
+                });
+                renderSavedRecipes(savedRecipes);
+            });
+        };
+
+        // Function to render saved recipes in the UI
+        window.renderSavedRecipes = (recipes) => {
+            const savedRecipesOutput = document.getElementById('saved-recipes-output');
+            if (!savedRecipesOutput) return;
+
+            savedRecipesOutput.innerHTML = ''; // Clear previous content
+
+            if (recipes.length === 0) {
+                savedRecipesOutput.innerHTML = '<p class="text-center text-secondary">You have no saved recipes yet.</p>';
+            } else {
+                recipes.forEach((recipe) => {
+                    const ingredientsHtml = recipe.ingredients.map(item => `<li>${item}</li>`).join('');
+                    const recipeHtml = `
+                        <div class="recipe-card mb-4">
+                            <div class="flex justify-between items-center mb-2">
+                                <h3 class="font-bold text-primary">${recipe.title}</h3>
+                                <button onclick="deleteRecipe('${recipe.id}')" class="text-red-500 hover:text-red-700 transition duration-200">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    </svg>
+                                </button>
+                            </div>
+                            <p class="text-gray-600 dark:text-gray-400 italic">${recipe.description}</p>
+                            <div class="mt-4">
+                                <h4 class="font-semibold text-lg text-gray-900 dark:text-gray-100 mb-2">Ingredients:</h4>
+                                <ul class="list-disc list-inside space-y-1">${ingredientsHtml}</ul>
+                            </div>
+                            <div class="mt-4">
+                                <h4 class="font-semibold text-lg text-gray-900 dark:text-gray-100 mb-2">Instructions:</h4>
+                                <p>${recipe.instructions.replace(/\n/g, '<br>')}</p>
+                                </div>
+                                <div class="mt-4">
+                                <h4 class="font-semibold text-lg text-gray-900 dark:text-gray-100 mb-2">Nutritional Info:</h4>
+                                <p>${recipe.nutritionalInfo}</p>
+                            </div>
+                        </div>
+                    `;
+                    savedRecipesOutput.innerHTML += recipeHtml;
+                });
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+                const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+                const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+                if (Object.keys(firebaseConfig).length > 0) {
+                    window.app = initializeApp(firebaseConfig);
+                    window.auth = getAuth(window.app);
+                    window.db = getFirestore(window.app);
+
+                    // Sign in user
+                    if (initialAuthToken) {
+                        await signInWithCustomToken(window.auth, initialAuthToken);
+                    } else {
+                        await signInAnonymously(window.auth);
+                    }
+
+                    // Set up auth state listener
+                    onAuthStateChanged(window.auth, (user) => {
+                        if (user) {
+                            window.userId = user.uid;
+                            window.isAuthReady = true;
+                            document.getElementById('user-id-display').textContent = `User ID: ${window.userId}`;
+                            loadSavedRecipes();
+                        } else {
+                            window.isAuthReady = true;
+                            document.getElementById('user-id-display').textContent = 'Signed Out';
+                            window.userId = null;
+                        }
+                    });
+
+                } else {
+                    console.error("Firebase config not available. Database features will be disabled.");
+                }
+                
+            } catch (e) {
+                console.error("Error initializing Firebase:", e);
+                window.isAuthReady = true; // Still set to true to avoid blocking the app
+            }
+
+            // Get references to new elements
+            const photoToggle = document.getElementById('photo-toggle');
+            const ingredientsInputContainer = document.getElementById('ingredients-input-container');
+            const photoUploadContainer = document.getElementById('photo-upload-container');
+            const photoUploadInput = document.getElementById('photo-upload');
+            const ingredientsTextarea = document.getElementById('ingredients');
+            const imagePreview = document.getElementById('image-preview');
+            const loadingSpinner = document.getElementById('loading-spinner');
+
+            // Add event listener for the toggle switch
+            photoToggle.addEventListener('change', () => {
+                if (photoToggle.checked) {
+                    ingredientsInputContainer.classList.add('hidden');
+                    photoUploadContainer.classList.remove('hidden');
+                } else {
+                    ingredientsInputContainer.classList.remove('hidden');
+                    photoUploadContainer.classList.add('hidden');
+                    imagePreview.classList.add('hidden'); // Hide the preview if we toggle back
+                }
+            });
+
+            // Add event listener for the file input
+            photoUploadInput.addEventListener('change', async (event) => {
+                const file = event.target.files[0];
+                if (!file) {
+                    return;
+                }
+
+                // Show loading spinner
+                loadingSpinner.classList.remove('hidden');
+                ingredientsTextarea.value = ''; // Clear the text area
+
+                // Show image preview
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    imagePreview.src = e.target.result;
+                    imagePreview.classList.remove('hidden');
+                };
+                reader.readAsDataURL(file);
+
+                try {
+                    // Convert image to Base64
+                    const readerBase64 = new FileReader();
+                    readerBase64.readAsDataURL(file);
+                    
+                    readerBase64.onload = async function() {
+                        const base64ImageData = readerBase64.result.split(',')[1];
+                        const prompt = "Identify the contents of the image and list them as a comma-separated string, for example: 'lettuce, carrots, milk, eggs'. Do not include any other text or formatting.";
+                        
+                        const payload = {
+                            contents: [
+                                {
+                                    role: "user",
+                                    parts: [
+                                        { text: prompt },
+                                        {
+                                            inlineData: {
+                                                mimeType: file.type,
+                                                data: base64ImageData
+                                            }
+                                        }
+                                    ]
+                                }
+                            ],
+                            generationConfig: {
+                                responseMimeType: "text/plain"
+                            }
+                        };
+                        
+                        const apiKey = "";
+                        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+                        
+                        try {
+                            const result = await fetchWithExponentialBackoff(apiUrl, payload);
+                            const ingredientsList = result?.candidates?.[0]?.content?.parts?.[0]?.text.trim();
+                            
+                            if (ingredientsList) {
+                                ingredientsTextarea.value = ingredientsList;
+                                showMessage("Ingredients recognized!", "success");
+                            } else {
+                                showMessage("Could not recognize ingredients. Please try again.", "error");
+                                ingredientsTextarea.value = '';
+                            }
+                        } catch (apiError) {
+                            console.error("Gemini API Error:", apiError);
+                            showMessage("Failed to process image. Please try again.", "error");
+                        } finally {
+                            loadingSpinner.classList.add('hidden');
+                        }
+                    };
+                    readerBase64.onerror = (error) => {
+                        console.error("FileReader Error:", error);
+                        showMessage("Failed to read image file.", "error");
+                        loadingSpinner.classList.add('hidden');
+                    };
+
+                } catch (error) {
+                    console.error("General Error:", error);
+                    showMessage("An unexpected error occurred.", "error");
+                    loadingSpinner.classList.add('hidden');
+                }
+            });
+        });
+
+
+        document.getElementById('generate-btn').addEventListener('click', async () => {
+            const ingredients = document.getElementById('ingredients').value.trim();
+            const people = document.getElementById('people').value;
+            const days = document.getElementById('days').value;
+            const dietaryFilter = document.getElementById('dietary-filter').value;
+            const recipeOutput = document.getElementById('recipe-output');
+            const loadingSpinner = document.getElementById('loading-spinner');
+            
+            if (!ingredients) {
+                showMessage("Please enter at least one ingredient, or use photo upload.");
+                return;
+            }
+
+            const numRecipes = Math.min(parseInt(days), 3);
+            
+            recipeOutput.innerHTML = '';
+            loadingSpinner.classList.remove('hidden');
+            
+            try {
+                const prompt = `Based on the following ingredients, please generate a maximum of ${numRecipes} simple and quick recipes. Each recipe should be for ${people} people. Each recipe must have no more than 5 ingredients and should not take more than 20 minutes to prepare and cook. The recipes must be simple and use minimal additional ingredients beyond the ones provided.
+                
+                Ingredients I have: ${ingredients}
+                Dietary filter: ${dietaryFilter}
+                
+                For each recipe, include the following:
+                - A title.
+                - A short description.
+                - A list of all required ingredients, clearly marking which ones I have and which ones I need to buy.
+                - Step-by-step instructions.
+                - A simple nutritional estimate (e.g., "Approximately X calories per serving").
+                
+                Finally, provide a single, consolidated shopping list of all the ingredients I need to buy for all the recipes.`;
+
+                const chatHistory = [];
+                chatHistory.push({ role: "user", parts: [{ text: prompt }] });
+                
+                const payload = {
+                    contents: chatHistory,
+                    generationConfig: {
+                        responseMimeType: "application/json",
+                        responseSchema: {
+                            type: "OBJECT",
+                            properties: {
+                                "recipes": {
+                                    "type": "ARRAY",
+                                    "items": {
+                                        "type": "OBJECT",
+                                        "properties": {
+                                            "title": { "type": "STRING" },
+                                            "description": { "type": "STRING" },
+                                            "ingredients": {
+                                                "type": "ARRAY",
+                                                "items": { "type": "STRING" }
+                                            },
+                                            "instructions": { "type": "STRING" },
+                                            "nutritionalInfo": { "type": "STRING" }
+                                        }
+                                    }
+                                },
+                                "shoppingList": {
+                                    "type": "ARRAY",
+                                    "items": { "type": "STRING" }
+                                }
+                            }
+                        }
+                    }
+                };
+                
+                const apiKey = "";
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+                
+                const result = await fetchWithExponentialBackoff(apiUrl, payload);
+                const json = result.candidates[0].content.parts[0].text;
+                const data = JSON.parse(json);
+
+                let outputHtml = '';
+
+                // Render Shopping List first
+                if (data.shoppingList && data.shoppingList.length > 0) {
+                    outputHtml += '<h3 class="text-2xl font-bold text-accent mb-4">Your Shopping List</h3>';
+                    outputHtml += `<button id="copy-list-btn" class="py-2 px-4 rounded-xl font-semibold mb-4 btn-magic">Copy Shopping List</button>`;
+                    outputHtml += '<ul id="shopping-list" class="list-disc list-inside space-y-1 mb-8 text-gray-700 dark:text-gray-300">';
+                    data.shoppingList.forEach(item => {
+                        outputHtml += `<li>${item}</li>`;
+                    });
+                    outputHtml += '</ul>';
+                } else {
+                    outputHtml += '<p class="text-center text-secondary mb-8">No additional ingredients needed! You have everything for these recipes.</p>';
+                }
+
+                // Render Recipes
+                if (data.recipes && data.recipes.length > 0) {
+                    launchConfetti(); // Trigger the confetti!
+                    data.recipes.forEach((recipe, index) => {
+                        const ingredientsHtml = recipe.ingredients.map(item => `<li>${item}</li>`).join('');
+                        outputHtml += `
+                            <div class="recipe-card mb-8">
+                                <div class="flex justify-between items-start">
+                                    <h3 class="font-bold text-primary mb-2">${recipe.title}</h3>
+                                    <button class="save-btn py-1 px-3 rounded-xl font-semibold btn-magic" data-recipe='${JSON.stringify(recipe)}'>Save Recipe</button>
+                                </div>
+                                <p class="text-gray-600 dark:text-gray-400 italic">${recipe.description}</p>
+                                <div class="mt-4">
+                                    <h4 class="font-semibold text-lg text-gray-900 dark:text-gray-100 mb-2">Ingredients:</h4>
+                                    <ul class="list-disc list-inside space-y-1">${ingredientsHtml}</ul>
+                                </div>
+                                <div class="mt-4">
+                                    <h4 class="font-semibold text-lg text-gray-900 dark:text-gray-100 mb-2">Instructions:</h4>
+                                    <p>${recipe.instructions.replace(/\n/g, '<br>')}</p>
+                                </div>
+                                <div class="mt-4">
+                                    <h4 class="font-semibold text-lg text-gray-900 dark:text-gray-100 mb-2">Nutritional Info:</h4>
+                                    <p>${recipe.nutritionalInfo}</p>
+                                </div>
+                            </div>
+                        `;
+                    });
+                } else {
+                    outputHtml += '<p class="text-center text-secondary">Could not generate a recipe with the provided ingredients.</p>';
+                }
+                
+                recipeOutput.innerHTML = outputHtml;
+
+                // Add event listener for the new copy button
+                const copyButton = document.getElementById('copy-list-btn');
+                if(copyButton) {
+                    copyButton.addEventListener('click', () => {
+                        const shoppingList = document.getElementById('shopping-list');
+                        if (shoppingList) {
+                            const listItems = Array.from(shoppingList.querySelectorAll('li')).map(li => li.textContent).join('\n');
+                            const tempInput = document.createElement('textarea');
+                            tempInput.value = listItems;
+                            document.body.appendChild(tempInput);
+                            tempInput.select();
+                            document.execCommand('copy');
+                            document.body.removeChild(tempInput);
+                            showMessage('Shopping list copied to clipboard!', 'success');
+                        }
+                    });
+                }
+                
+                // Add event listeners for the new save buttons
+                document.querySelectorAll('.save-btn').forEach(button => {
+                    button.addEventListener('click', () => {
+                        const recipeData = button.dataset.recipe;
+                        const recipeObj = JSON.parse(recipeData);
+                        window.saveRecipe(recipeObj);
+                    });
+                });
+
+            } catch (error) {
+                console.error("Error generating recipe:", error);
+                showMessage("Failed to generate a recipe. Please try again.");
+                recipeOutput.innerHTML = '<p class="text-center text-secondary">Failed to generate recipes. Please try again.</p>';
+            } finally {
+                loadingSpinner.classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+</html>
